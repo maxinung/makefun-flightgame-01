@@ -1,0 +1,155 @@
+/* SKYPOST AURELIA — glossy rounded HUD + screens over the 3D canvas
+   Typography: Fredoka (chunky rounded display) for the title, route
+   names, toasts and buttons; Nunito (clean rounded sans) for HUD
+   numbers, labels and body text. Both vendored locally under fonts/
+   (latin subset, SIL OFL 1.1 — see fonts/*-OFL.txt), no network. */
+@font-face {
+  font-family: "Fredoka";
+  src: url("fonts/fredoka-latin.woff2") format("woff2");
+  font-weight: 600 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Nunito";
+  src: url("fonts/nunito-latin.woff2") format("woff2");
+  font-weight: 700 800;
+  font-style: normal;
+  font-display: swap;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #7ec8f2;
+  font-family: "Nunito", "Trebuchet MS", "Segoe UI", Verdana, sans-serif; color: #fff;
+  -webkit-user-select: none; user-select: none; }
+#gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+.hidden { display: none !important; }
+
+/* ---------- shared glossy panel ---------- */
+.panel {
+  background: linear-gradient(180deg, rgba(38,92,140,.82), rgba(16,52,88,.86));
+  border: 2px solid rgba(255,255,255,.55);
+  border-radius: 18px;
+  box-shadow: 0 6px 18px rgba(8,40,70,.45), inset 0 2px 0 rgba(255,255,255,.45);
+  backdrop-filter: blur(2px);
+  text-shadow: 0 2px 3px rgba(0,30,60,.7);
+}
+.hud-label { font-size: 11.5px; font-weight: 800; letter-spacing: 2.4px; color: #bfe6ff; }
+.hud-big { font-size: 37px; font-weight: 800; line-height: 1.08; letter-spacing: .2px;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 3px 0 rgba(0,40,80,.55), 0 0 14px rgba(120,210,255,.35); }
+.hud-sub { font-size: 15.5px; font-weight: 800; margin-top: 2px; line-height: 1.25;
+  font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hud-sub.gold { color: #ffd968; }
+.unit { font-size: 14.5px; font-weight: 800; color: #bfe6ff; margin-left: 5px; }
+
+/* ---------- HUD corners ---------- */
+#hud { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
+#hud-topleft { position: absolute; top: 16px; left: 16px; padding: 10px 18px 12px; min-width: 186px; }
+#hud-topright { position: absolute; top: 16px; right: 16px; padding: 12px 16px; width: 258px; }
+#hud-bottomleft { position: absolute; left: 16px; bottom: 16px; display: flex; gap: 12px; }
+.dial { padding: 9px 18px 11px; min-width: 166px; }
+.dial-row { display: flex; align-items: baseline; }
+
+.bar-row { display: flex; align-items: center; gap: 8px; margin: 5px 0; }
+.bar-name { width: 44px; font-size: 11.5px; font-weight: 800; letter-spacing: 1.4px; color: #bfe6ff; }
+.bar { flex: 1; height: 16px; border-radius: 9px; overflow: hidden;
+  background: rgba(6,30,54,.75); border: 1.5px solid rgba(255,255,255,.5);
+  box-shadow: inset 0 2px 4px rgba(0,0,0,.6); }
+.bar-fill { height: 100%; width: 100%; border-radius: 8px; transition: width .18s linear;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.65); }
+.bar-fill.fuel { background: linear-gradient(180deg, #ffe27a, #f59e1b); }
+.bar-fill.hull { background: linear-gradient(180deg, #9df09a, #35b558); }
+.bar-fill.thr  { background: linear-gradient(180deg, #8fe3ff, #1d8fe0); }
+.bar-fill.low  { background: linear-gradient(180deg, #ff9a8a, #e03a2a); }
+.bar-num { width: 44px; text-align: right; font-size: 15px; font-weight: 800;
+  font-variant-numeric: tabular-nums; }
+
+/* compass strip, top centre */
+#compass { position: absolute; top: 16px; left: 50%; transform: translateX(-50%);
+  width: 340px; height: 58px; overflow: hidden; border-radius: 18px; }
+#compass-strip { position: absolute; top: 5px; left: 0; height: 30px; white-space: nowrap;
+  font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; will-change: transform; }
+#compass-strip span { display: inline-block; width: 56px; text-align: center; color: #dff3ff; }
+#compass-strip span.card { color: #ffd968; font-size: 19px; }
+#compass-needle { position: absolute; left: 50%; top: 0; width: 3px; height: 36px;
+  transform: translateX(-50%); background: #ffb02e; border-radius: 2px;
+  box-shadow: 0 0 8px rgba(255,176,46,.9); }
+#hud-heading { position: absolute; left: 50%; bottom: 3px; transform: translateX(-50%);
+  font-size: 15.5px; font-weight: 800; color: #ffd968; font-variant-numeric: tabular-nums; }
+
+/* next-ring guide, bottom centre */
+#hud-guide { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 10px; padding: 8px 20px 8px 14px; border-radius: 999px; }
+#guide-arrow { font-size: 27px; line-height: 1; color: #ffd968;
+  text-shadow: 0 0 10px rgba(255,190,40,.95); }
+#guide-text { font-size: 17.5px; font-weight: 800; white-space: nowrap;
+  font-variant-numeric: tabular-nums; }
+
+#minimap { position: absolute; right: 16px; bottom: 16px; width: 168px; height: 168px;
+  border-radius: 50%; border: 3px solid rgba(255,255,255,.65);
+  box-shadow: 0 6px 18px rgba(8,40,70,.5), inset 0 2px 0 rgba(255,255,255,.4); }
+
+#toast { position: absolute; left: 50%; top: 96px; transform: translateX(-50%);
+  padding: 9px 28px 11px; border-radius: 999px; font-family: "Fredoka", "Nunito", sans-serif;
+  font-size: 22px; font-weight: 600; letter-spacing: .4px; font-variant-numeric: tabular-nums;
+  background: linear-gradient(180deg, #ffd968, #f59e1b); color: #6b3a00;
+  border: 2.5px solid #fff3cf; box-shadow: 0 8px 22px rgba(90,50,0,.45);
+  text-shadow: 0 1px 0 rgba(255,255,255,.7); white-space: nowrap; }
+#warn { position: absolute; left: 50%; top: 150px; transform: translateX(-50%);
+  padding: 8px 26px 10px; border-radius: 999px; font-family: "Fredoka", "Nunito", sans-serif;
+  font-size: 20px; font-weight: 600; letter-spacing: .6px;
+  background: linear-gradient(180deg, #ff7a5c, #d92c1a); color: #fff;
+  border: 2.5px solid #ffd9d0; box-shadow: 0 8px 22px rgba(90,10,0,.5);
+  text-shadow: 0 2px 3px rgba(80,0,0,.6); white-space: nowrap; }
+
+#vignette { position: fixed; inset: 0; pointer-events: none; z-index: 4;
+  background: radial-gradient(ellipse at center, transparent 62%, rgba(10,40,80,.28) 100%); }
+
+/* ---------- title / result screens ---------- */
+#screen { position: fixed; inset: 0; z-index: 10; pointer-events: none; }
+#screen .card { pointer-events: auto; position: absolute; left: 44px; top: 50%;
+  transform: translateY(-50%); width: 470px; padding: 26px 30px 22px;
+  background: linear-gradient(180deg, rgba(255,252,244,.985), rgba(255,238,205,.98));
+  border: 3px solid #fff; border-radius: 30px; color: #274b63;
+  box-shadow: 0 18px 44px rgba(10,50,90,.5), inset 0 2px 0 #fff; }
+#screen .card.center { left: 50%; transform: translate(-50%, -50%); width: 520px; text-align: center; }
+.kicker { font-size: 13.5px; font-weight: 800; letter-spacing: 4.5px; color: #e07b12; }
+h1.title { font-family: "Fredoka", "Nunito", sans-serif; font-size: 60px; font-weight: 700;
+  line-height: 1.02; letter-spacing: .5px;
+  color: #f07d0a; text-shadow: 0 3px 0 #ffd968, 0 6px 14px rgba(160,80,0,.35); margin: 5px 0 4px; }
+h1.title .thin { color: #1d7fb8; text-shadow: 0 3px 0 #bfe6ff; }
+.tagline { font-size: 16.5px; font-weight: 700; line-height: 1.38; color: #3d6a86; margin-bottom: 14px; }
+.route { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left;
+  margin: 9px 0; padding: 11px 16px; cursor: pointer; border: 2.5px solid #f3c98a;
+  border-radius: 18px; background: linear-gradient(180deg, #ffffff, #fff1d8);
+  font-family: inherit; color: #274b63; box-shadow: 0 4px 10px rgba(160,100,20,.22);
+  transition: transform .1s ease, border-color .1s ease; }
+.route:hover { transform: translateY(-2px) scale(1.015); border-color: #f59e1b; }
+.route .key { flex: 0 0 auto; width: 42px; height: 42px; border-radius: 13px;
+  background: linear-gradient(180deg, #ffb02e, #f07d0a); color: #fff;
+  font-family: "Fredoka", "Nunito", sans-serif; font-size: 23px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; padding-bottom: 2px;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.7), 0 3px 7px rgba(160,80,0,.4);
+  text-shadow: 0 2px 2px rgba(120,50,0,.6); }
+.route .rname { font-family: "Fredoka", "Nunito", sans-serif; font-size: 21px; font-weight: 600;
+  letter-spacing: .2px; line-height: 1.15; }
+.route .rdesc { font-size: 13.5px; font-weight: 700; color: #5d8299; line-height: 1.3; }
+.controls { margin-top: 13px; font-size: 14px; font-weight: 700; line-height: 1.6; color: #3d6a86; }
+.controls b { color: #e07b12; }
+.stars { font-size: 58px; letter-spacing: 8px; color: #ffb02e;
+  text-shadow: 0 4px 0 #e07b12, 0 8px 18px rgba(200,120,0,.45); line-height: 1.1; }
+.stars .dim { color: #d8c9a8; text-shadow: none; }
+h1.result { font-family: "Fredoka", "Nunito", sans-serif; font-size: 41px; font-weight: 700;
+  line-height: 1.08; letter-spacing: .3px; color: #f07d0a;
+  text-shadow: 0 3px 0 #ffd968; margin: 4px 0 6px; }
+.stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 22px;
+  margin: 14px 6px 6px; font-size: 16.5px; font-weight: 700; color: #3d6a86; text-align: left; }
+.stat-grid span { text-align: right; color: #274b63; font-size: 18.5px; font-weight: 800;
+  font-variant-numeric: tabular-nums; }
+.big-btn { margin-top: 16px; padding: 12px 38px 14px; border: none; cursor: pointer;
+  border-radius: 999px; font-family: "Fredoka", "Nunito", sans-serif;
+  font-size: 21px; font-weight: 600; letter-spacing: .4px; color: #fff;
+  background: linear-gradient(180deg, #ffb02e, #f07d0a);
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.75), 0 8px 20px rgba(200,110,0,.45);
+  text-shadow: 0 2px 2px rgba(120,50,0,.55); }
+.big-btn:hover { filter: brightness(1.07); }

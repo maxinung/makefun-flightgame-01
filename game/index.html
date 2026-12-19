@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SKYPOST AURELIA — Island Mail Run</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Ccircle%20cx%3D%2750%27%20cy%3D%2750%27%20r%3D%2742%27%20fill%3D%27%23f57d0d%27%2F%3E%3C%2Fsvg%3E">
+<link rel="preload" href="fonts/fredoka-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<!-- ===== flight HUD (DOM overlay, glossy rounded) ===== -->
+<div id="hud" class="hidden">
+  <div id="hud-topleft" class="panel">
+    <div class="hud-label">SCORE</div>
+    <div id="hud-score" class="hud-big">0</div>
+    <div id="hud-rings" class="hud-sub">Rings 0/6</div>
+    <div id="hud-dest" class="hud-sub gold">→ Port Aurelia</div>
+  </div>
+
+  <div id="compass" class="panel">
+    <div id="compass-strip"></div>
+    <div id="compass-needle"></div>
+    <div id="hud-heading">000°</div>
+  </div>
+
+  <div id="hud-topright" class="panel">
+    <div class="bar-row"><span class="bar-name">FUEL</span>
+      <div class="bar"><div id="bar-fuel" class="bar-fill fuel"></div></div>
+      <span id="fuel-num" class="bar-num">100</span></div>
+    <div class="bar-row"><span class="bar-name">HULL</span>
+      <div class="bar"><div id="bar-hull" class="bar-fill hull"></div></div>
+      <span id="hull-num" class="bar-num">100</span></div>
+    <div class="bar-row"><span class="bar-name">THR</span>
+      <div class="bar"><div id="bar-thr" class="bar-fill thr"></div></div>
+      <span id="thr-num" class="bar-num">65%</span></div>
+  </div>
+
+  <div id="hud-bottomleft">
+    <div class="dial panel">
+      <div class="hud-label">ALTITUDE</div>
+      <div class="dial-row"><span id="hud-alt" class="hud-big">0</span><span class="unit">m</span></div>
+    </div>
+    <div class="dial panel">
+      <div class="hud-label">AIRSPEED</div>
+      <div class="dial-row"><span id="hud-spd" class="hud-big">0</span><span class="unit">km/h</span></div>
+    </div>
+  </div>
+
+  <div id="hud-guide" class="panel">
+    <div id="guide-arrow">▲</div>
+    <div id="guide-text">Next ring 0 m</div>
+  </div>
+
+  <canvas id="minimap" width="168" height="168"></canvas>
+  <div id="toast" class="hidden"></div>
+  <div id="warn" class="hidden"></div>
+</div>
+
+<!-- ===== title / result screens ===== -->
+<div id="screen"></div>
+<div id="vignette"></div>
+
+<script src="vendor/three.min.js"></script>
+<script src="src/scene.js"></script>
+<script src="src/terrain.js"></script>
+<script src="src/plane.js"></script>
+<script src="src/rings.js"></script>
+<script src="src/physics.js"></script>
+<script src="src/audio.js"></script>
+<script src="src/hud.js"></script>
+<script src="src/screens.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>
